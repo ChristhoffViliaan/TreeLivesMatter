@@ -19,10 +19,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,9 +58,10 @@ fun AppLogo(modifier: Modifier = Modifier) {
 
 @Composable
 fun OnboardingScreen(
-    initialName: String = ""
+    name: String = "",
+    onNameChange: (String) -> Unit = {},
+    onContinueClick: (String) -> Unit = {}
 ) {
-    var name by remember { mutableStateOf(initialName) }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -134,7 +131,7 @@ fun OnboardingScreen(
 
                     OutlinedTextField(
                         value = name,
-                        onValueChange = { name = it },
+                        onValueChange = onNameChange,
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = {
                             Text(
@@ -166,7 +163,8 @@ fun OnboardingScreen(
                     // Continue Button
                     val isEntered = name.isNotBlank()
                     Button(
-                        onClick = { },
+                        onClick = { onContinueClick(name.trim()) },
+                        enabled = isEntered,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),
@@ -229,7 +227,7 @@ fun OnboardingScreen(
 @Composable
 fun OnboardingScreenEmptyPreview() {
     TreeLivesMatterTheme {
-        OnboardingScreen(initialName = "")
+        OnboardingScreen(name = "")
     }
 }
 
@@ -237,6 +235,6 @@ fun OnboardingScreenEmptyPreview() {
 @Composable
 fun OnboardingScreenFilledPreview() {
     TreeLivesMatterTheme {
-        OnboardingScreen(initialName = "Christhoff")
+        OnboardingScreen(name = "Christhoff")
     }
 }

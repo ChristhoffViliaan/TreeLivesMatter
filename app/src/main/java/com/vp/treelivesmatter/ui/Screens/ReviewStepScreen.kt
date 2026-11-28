@@ -41,19 +41,17 @@ import com.vp.treelivesmatter.ui.theme.PrimaryDarkGreen
 import com.vp.treelivesmatter.ui.theme.TextPrimary
 import com.vp.treelivesmatter.ui.theme.TextSecondary
 import com.vp.treelivesmatter.ui.theme.TreeLivesMatterTheme
+import com.vp.treelivesmatter.model.Campaign
+import com.vp.treelivesmatter.model.DonationBreakdown
 
 @Composable
 fun ReviewStepScreen(
-    campaign: DonationCampaign = DonationCampaign(),
+    campaign: Campaign = Campaign(),
     treeCount: Int = 1,
     onPaymentClick: () -> Unit = {},
     onBackClick: () -> Unit = {}
 ) {
-    val totalAmount = treeCount * campaign.pricePerTree
-    val treePlantingShare = (totalAmount * 0.90).toInt()
-    val platformFeeShare = (totalAmount * 0.10).toInt()
-    val leafPointsEarned = treeCount * campaign.pointsPerTree
-    val co2ImpactKg = treeCount * campaign.co2PerTreeKg
+    val breakdown = DonationBreakdown.calculate(campaign, treeCount)
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -104,9 +102,9 @@ fun ReviewStepScreen(
                         ReviewRow(label = "Tree type", value = campaign.treeType, isBoldValue = true)
                         ReviewRow(label = "Trees to fund", value = "$treeCount trees", isBoldValue = true)
                         ReviewRow(label = "Price per tree", value = formatRupiah(campaign.pricePerTree), isBoldValue = true)
-                        ReviewRow(label = "Subtotal", value = formatRupiah(totalAmount), isBoldValue = true)
-                        ReviewRow(label = "To tree planting (90%)", value = formatRupiah(treePlantingShare), isBoldValue = true)
-                        ReviewRow(label = "TreeLivesMatter fee (10%)", value = formatRupiah(platformFeeShare), isBoldValue = true)
+                        ReviewRow(label = "Subtotal", value = formatRupiah(breakdown.totalAmount), isBoldValue = true)
+                        ReviewRow(label = "To tree planting (90%)", value = formatRupiah(breakdown.treePlantingShare), isBoldValue = true)
+                        ReviewRow(label = "TreeLivesMatter fee (10%)", value = formatRupiah(breakdown.platformFeeShare), isBoldValue = true)
 
                         Spacer(modifier = Modifier.height(8.dp))
                         HorizontalDivider(color = Color(0xFFE2E8F0), thickness = 1.dp)
@@ -125,7 +123,7 @@ fun ReviewStepScreen(
                                 )
                             )
                             Text(
-                                text = formatRupiah(totalAmount),
+                                text = formatRupiah(breakdown.totalAmount),
                                 style = TextStyle(
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
@@ -162,7 +160,7 @@ fun ReviewStepScreen(
                         Spacer(modifier = Modifier.height(4.dp))
 
                         Text(
-                            text = "~${String.format("%,d", co2ImpactKg)} kg CO₂ absorbed per year",
+                            text = "~${String.format("%,d", breakdown.co2ImpactKg)} kg CO₂ absorbed per year",
                             style = TextStyle(
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
@@ -205,7 +203,7 @@ fun ReviewStepScreen(
                                 )
                             )
                             Text(
-                                text = "+$leafPointsEarned 🍃",
+                                text = "+${breakdown.leafPointsEarned} 🍃",
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,

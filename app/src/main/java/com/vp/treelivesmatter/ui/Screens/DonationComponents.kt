@@ -1,6 +1,6 @@
 package com.vp.treelivesmatter.ui.Screen
 
-import androidx.compose.foundation.Image
+import com.vp.treelivesmatter.model.Campaign
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -21,15 +21,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.vp.treelivesmatter.R
 import androidx.compose.ui.unit.sp
 import com.vp.treelivesmatter.ui.theme.BackgroundCream
 import com.vp.treelivesmatter.ui.theme.ButtonActiveGreen
@@ -40,20 +36,8 @@ import com.vp.treelivesmatter.ui.theme.TextSecondary
 import java.text.NumberFormat
 import java.util.Locale
 
-// Reusable Campaign Data Model
-data class DonationCampaign(
-    val id: String = "1",
-    val title: String = "Restore the Mangroves of Demak",
-    val location: String = "Demak, Central Java",
-    val isVerified: Boolean = true,
-    val treeType: String = "Trembesi (Samanea saman)",
-    val pricePerTree: Int = 15000,
-    val pointsPerTree: Int = 50,
-    val co2PerTreeKg: Int = 28448,
-    val imageResId: Int? = R.drawable.treelivesmatter_icon
-)
-
-fun formatRupiah(amount: Int): String {
+/** Formats an amount for the Indonesian Rupiah UI. */
+fun formatRupiah(amount: Long): String {
     val formatter = NumberFormat.getNumberInstance(Locale.forLanguageTag("id-ID"))
     return "Rp ${formatter.format(amount)}"
 }
@@ -95,7 +79,7 @@ fun DonationTopHeader() {
 @Composable
 fun DonationProgressCard(
     currentStep: Int, // 1, 2, 3, or 4
-    campaign: DonationCampaign
+    campaign: Campaign
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -191,24 +175,15 @@ fun DonationProgressCard(
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (campaign.imageResId != null) {
-                    Image(
-                        painter = painterResource(id = campaign.imageResId),
-                        contentDescription = campaign.title,
-                        modifier = Modifier
-                            .size(52.dp)
-                            .clip(RoundedCornerShape(10.dp)),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(52.dp)
-                            .background(ButtonActiveGreen, RoundedCornerShape(10.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("🌴", fontSize = 24.sp)
-                    }
+                // The model stores an image URL/path. An image-loading library can be
+                // connected here later; until then, show a neutral campaign placeholder.
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .background(ButtonActiveGreen, RoundedCornerShape(10.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("🌴", fontSize = 24.sp)
                 }
 
                 Spacer(modifier = Modifier.width(12.dp))

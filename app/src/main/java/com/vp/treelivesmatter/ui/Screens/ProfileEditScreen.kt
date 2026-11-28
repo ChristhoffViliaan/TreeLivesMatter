@@ -27,10 +27,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -42,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vp.treelivesmatter.ui.theme.AvatarBorderGreen
+import com.vp.treelivesmatter.model.UserProfile
 import com.vp.treelivesmatter.ui.theme.BackgroundCream
 import com.vp.treelivesmatter.ui.theme.ButtonActiveGreen
 import com.vp.treelivesmatter.ui.theme.ButtonInactiveGreen
@@ -130,13 +127,13 @@ fun ProfileAvatar(
 
 @Composable
 fun ProfileEditScreen(
-    initialOldName: String = "Christhoff",
-    initialNewName: String = "",
+    user: UserProfile = UserProfile(id = "preview-user", displayName = "Christhoff"),
+    editedName: String = user.displayName,
+    onEditedNameChange: (String) -> Unit = {},
     onBackClick: () -> Unit = {},
-    onSaveClick: () -> Unit = {}
+    onProfileImageClick: () -> Unit = {},
+    onSaveClick: (String) -> Unit = {}
 ) {
-    var oldName by remember { mutableStateOf(initialOldName) }
-    var newName by remember { mutableStateOf(initialNewName) }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -179,7 +176,7 @@ fun ProfileEditScreen(
                     .padding(bottom = 36.dp),
                 contentAlignment = Alignment.Center
             ) {
-                ProfileAvatar()
+                ProfileAvatar(onEditClick = onProfileImageClick)
             }
 
             // Inputs Container
@@ -198,7 +195,7 @@ fun ProfileEditScreen(
                 )
 
                 OutlinedTextField(
-                    value = oldName,
+                    value = user.displayName,
                     onValueChange = { },
                     readOnly = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -231,8 +228,8 @@ fun ProfileEditScreen(
                 )
 
                 OutlinedTextField(
-                    value = newName,
-                    onValueChange = { newName = it },
+                    value = editedName,
+                    onValueChange = onEditedNameChange,
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = {
                         Text(
@@ -262,9 +259,10 @@ fun ProfileEditScreen(
                 Spacer(modifier = Modifier.height(40.dp))
 
                 // Save Changes Button
-                val isButtonActive = newName.isNotBlank()
+                val isButtonActive = editedName.isNotBlank() && editedName.trim() != user.displayName.trim()
                 Button(
-                    onClick = onSaveClick,
+                    onClick = { onSaveClick(editedName.trim()) },
+                    enabled = isButtonActive,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
@@ -293,7 +291,7 @@ fun ProfileEditScreen(
 @Composable
 fun ProfileEditScreenDefaultPreview() {
     TreeLivesMatterTheme {
-        ProfileEditScreen(initialNewName = "")
+        ProfileEditScreen(editedName = "")
     }
 }
 
@@ -301,6 +299,6 @@ fun ProfileEditScreenDefaultPreview() {
 @Composable
 fun ProfileEditScreenActivePreview() {
     TreeLivesMatterTheme {
-        ProfileEditScreen(initialNewName = "New Name Example")
+        ProfileEditScreen(editedName = "New Name Example")
     }
 }

@@ -24,10 +24,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -52,10 +48,11 @@ import com.vp.treelivesmatter.ui.theme.TreeLivesMatterTheme
 
 @Composable
 fun PrivacyPolicyScreen(
+    isAccepted: Boolean = false,
+    onAcceptanceChange: (Boolean) -> Unit = {},
     onBackClick: () -> Unit = {},
     onContinueClick: () -> Unit = {}
 ) {
-    var isChecked by remember { mutableStateOf(false) }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -242,8 +239,8 @@ fun PrivacyPolicyScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Checkbox(
-                            checked = isChecked,
-                            onCheckedChange = { isChecked = it },
+                            checked = isAccepted,
+                            onCheckedChange = onAcceptanceChange,
                             colors = CheckboxDefaults.colors(
                                 checkedColor = ButtonActiveGreen,
                                 uncheckedColor = InputBorder
@@ -285,12 +282,13 @@ fun PrivacyPolicyScreen(
                     // Continue Button
                     Button(
                         onClick = onContinueClick,
+                        enabled = isAccepted,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isChecked) ButtonActiveGreen else ButtonInactiveGreen,
+                            containerColor = if (isAccepted) ButtonActiveGreen else ButtonInactiveGreen,
                             contentColor = Color.White
                         ),
                         elevation = ButtonDefaults.buttonElevation(0.dp)

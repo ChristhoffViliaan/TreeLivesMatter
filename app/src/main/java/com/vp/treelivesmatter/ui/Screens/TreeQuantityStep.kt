@@ -31,10 +31,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -55,14 +51,18 @@ import com.vp.treelivesmatter.ui.theme.PrimaryDarkGreen
 import com.vp.treelivesmatter.ui.theme.TextPrimary
 import com.vp.treelivesmatter.ui.theme.TextSecondary
 import com.vp.treelivesmatter.ui.theme.TreeLivesMatterTheme
+import com.vp.treelivesmatter.model.Campaign
+import com.vp.treelivesmatter.model.DonationBreakdown
 
 @Composable
 fun TreeQuantityStepScreen(
-    campaign: DonationCampaign = DonationCampaign(),
+    campaign: Campaign = Campaign(),
+    treeCount: Int = 1,
+    onTreeCountChange: (Int) -> Unit = {},
     onNextClick: (treeCount: Int) -> Unit = {},
     onCancelClick: () -> Unit = {}
 ) {
-    var treeCount by remember { mutableIntStateOf(1) }
+    val breakdown = DonationBreakdown.calculate(campaign, treeCount)
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -112,7 +112,7 @@ fun TreeQuantityStepScreen(
                                 color = Color(0xFFF1F3EC),
                                 shape = RoundedCornerShape(14.dp)
                             )
-                            .clickable { if (treeCount > 1) treeCount-- }
+                            .clickable { if (treeCount > 1) onTreeCountChange(treeCount - 1) }
                     ) {
                         Icon(
                             imageVector = Icons.Default.Remove,
@@ -161,7 +161,7 @@ fun TreeQuantityStepScreen(
                                 color = ButtonActiveGreen,
                                 shape = RoundedCornerShape(14.dp)
                             )
-                            .clickable { treeCount++ }
+                            .clickable { onTreeCountChange(treeCount + 1) }
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,
@@ -194,7 +194,7 @@ fun TreeQuantityStepScreen(
                                     color = if (isSelected) ButtonActiveGreen else InputBorder,
                                     shape = RoundedCornerShape(20.dp)
                                 )
-                                .clickable { treeCount = count }
+                                .clickable { onTreeCountChange(count) }
                                 .padding(horizontal = 20.dp, vertical = 10.dp)
                         ) {
                             Text(
@@ -212,11 +212,6 @@ fun TreeQuantityStepScreen(
                 Spacer(modifier = Modifier.height(28.dp))
 
                 // Donation Breakdown Card
-                val totalAmount = treeCount * campaign.pricePerTree
-                val treePlantingShare = (totalAmount * 0.90).toInt()
-                val platformFeeShare = (totalAmount * 0.10).toInt()
-                val leafPointsEarned = treeCount * campaign.pointsPerTree
-
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -253,7 +248,7 @@ fun TreeQuantityStepScreen(
                                 )
                             )
                             Text(
-                                text = formatRupiah(totalAmount),
+                                text = formatRupiah(breakdown.totalAmount),
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
@@ -278,7 +273,7 @@ fun TreeQuantityStepScreen(
                                 )
                             )
                             Text(
-                                text = formatRupiah(treePlantingShare),
+                                text = formatRupiah(breakdown.treePlantingShare),
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
@@ -303,7 +298,7 @@ fun TreeQuantityStepScreen(
                                 )
                             )
                             Text(
-                                text = formatRupiah(platformFeeShare),
+                                text = formatRupiah(breakdown.platformFeeShare),
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
@@ -330,7 +325,7 @@ fun TreeQuantityStepScreen(
                                 )
                             )
                             Text(
-                                text = formatRupiah(totalAmount),
+                                text = formatRupiah(breakdown.totalAmount),
                                 style = TextStyle(
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
@@ -362,7 +357,7 @@ fun TreeQuantityStepScreen(
                                 )
                             )
                             Text(
-                                text = "+$leafPointsEarned 🍃",
+                                text = "+${breakdown.leafPointsEarned} 🍃",
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,

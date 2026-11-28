@@ -42,6 +42,8 @@ import com.vp.treelivesmatter.ui.theme.ButtonActiveGreen
 import com.vp.treelivesmatter.ui.theme.PrimaryDarkGreen
 import com.vp.treelivesmatter.ui.theme.TextSecondary
 import com.vp.treelivesmatter.ui.theme.TreeLivesMatterTheme
+import com.vp.treelivesmatter.model.Campaign
+import com.vp.treelivesmatter.model.DonationBreakdown
 
 @Composable
 fun QrisCodeGraphic(modifier: Modifier = Modifier) {
@@ -134,12 +136,12 @@ fun QrisCodeGraphic(modifier: Modifier = Modifier) {
 
 @Composable
 fun PaymentStepScreen(
-    campaign: DonationCampaign = DonationCampaign(),
+    campaign: Campaign = Campaign(),
     treeCount: Int = 1,
     onPaymentSuccess: () -> Unit = {},
     onCancelClick: () -> Unit = {}
 ) {
-    val totalAmount = treeCount * campaign.pricePerTree
+    val breakdown = DonationBreakdown.calculate(campaign, treeCount)
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -220,7 +222,7 @@ fun PaymentStepScreen(
                         Spacer(modifier = Modifier.height(4.dp))
 
                         Text(
-                            text = formatRupiah(totalAmount),
+                            text = formatRupiah(breakdown.totalAmount),
                             style = TextStyle(
                                 fontSize = 26.sp,
                                 fontWeight = FontWeight.Bold,

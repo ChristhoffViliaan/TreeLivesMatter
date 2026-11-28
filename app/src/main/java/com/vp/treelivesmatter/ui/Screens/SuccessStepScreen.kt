@@ -47,6 +47,8 @@ import com.vp.treelivesmatter.ui.theme.PrimaryDarkGreen
 import com.vp.treelivesmatter.ui.theme.TextPrimary
 import com.vp.treelivesmatter.ui.theme.TextSecondary
 import com.vp.treelivesmatter.ui.theme.TreeLivesMatterTheme
+import com.vp.treelivesmatter.model.Campaign
+import com.vp.treelivesmatter.model.DonationBreakdown
 
 @Composable
 fun CelebrationTreeGraphic(modifier: Modifier = Modifier) {
@@ -63,13 +65,16 @@ fun CelebrationTreeGraphic(modifier: Modifier = Modifier) {
 @Composable
 fun SuccessStepScreen(
     treeCount: Int = 1,
-    campaign: DonationCampaign = DonationCampaign(),
+    campaign: Campaign = Campaign(),
     onTrackTreesClick: () -> Unit = {},
     onExploreClick: () -> Unit = {}
 ) {
-    val leafPointsEarned = treeCount * campaign.pointsPerTree
-    val co2ImpactKg = treeCount * campaign.co2PerTreeKg
-    val co2Formatted = if (co2ImpactKg >= 1000) String.format("%.1fK", co2ImpactKg / 1000.0) else "$co2ImpactKg"
+    val breakdown = DonationBreakdown.calculate(campaign, treeCount)
+    val co2Formatted = if (breakdown.co2ImpactKg >= 1000) {
+        String.format("%.1fK", breakdown.co2ImpactKg / 1000.0)
+    } else {
+        "${breakdown.co2ImpactKg}"
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -206,7 +211,7 @@ fun SuccessStepScreen(
                                 )
                             }
                             Text(
-                                text = "+$leafPointsEarned Points",
+                                text = "+${breakdown.leafPointsEarned} Points",
                                 style = TextStyle(
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
