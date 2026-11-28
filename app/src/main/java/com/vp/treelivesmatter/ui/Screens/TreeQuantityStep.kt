@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vp.treelivesmatter.data.SampleData.campaigns
 import com.vp.treelivesmatter.ui.theme.BackgroundCream
 import com.vp.treelivesmatter.ui.theme.ButtonActiveGreen
 import com.vp.treelivesmatter.ui.theme.FeeBannerBackground
@@ -53,16 +54,22 @@ import com.vp.treelivesmatter.ui.theme.TextSecondary
 import com.vp.treelivesmatter.ui.theme.TreeLivesMatterTheme
 import com.vp.treelivesmatter.model.Campaign
 import com.vp.treelivesmatter.model.DonationBreakdown
+import com.vp.treelivesmatter.model.TreeSpecies
 
 @Composable
 fun TreeQuantityStepScreen(
-    campaign: Campaign = Campaign(),
+    campaign: Campaign = campaigns[0],
+    species: TreeSpecies = campaign.species[0],
     treeCount: Int = 1,
     onTreeCountChange: (Int) -> Unit = {},
     onNextClick: (treeCount: Int) -> Unit = {},
     onCancelClick: () -> Unit = {}
 ) {
-    val breakdown = DonationBreakdown.calculate(campaign, treeCount)
+    val breakdown = DonationBreakdown.calculate(
+            campaign,
+            treeCount,
+            species
+            )
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -240,7 +247,7 @@ fun TreeQuantityStepScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "$treeCount × ${campaign.treeType.split(" ").first()} @ ${formatRupiah(campaign.pricePerTree)}",
+                                text = "$treeCount × ${species.name} @ ${formatRupiah(campaign.pricePerTree)}",
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Normal,

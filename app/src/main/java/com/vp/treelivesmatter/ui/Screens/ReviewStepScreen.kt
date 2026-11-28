@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vp.treelivesmatter.data.SampleData.campaigns
 import com.vp.treelivesmatter.ui.theme.BackgroundCream
 import com.vp.treelivesmatter.ui.theme.ButtonActiveGreen
 import com.vp.treelivesmatter.ui.theme.LightGreenBadgeBg
@@ -43,15 +44,21 @@ import com.vp.treelivesmatter.ui.theme.TextSecondary
 import com.vp.treelivesmatter.ui.theme.TreeLivesMatterTheme
 import com.vp.treelivesmatter.model.Campaign
 import com.vp.treelivesmatter.model.DonationBreakdown
+import com.vp.treelivesmatter.model.TreeSpecies
 
 @Composable
 fun ReviewStepScreen(
-    campaign: Campaign = Campaign(),
+    campaign: Campaign = campaigns[0],
+    species: TreeSpecies = campaign.species[0],
     treeCount: Int = 1,
     onPaymentClick: () -> Unit = {},
     onBackClick: () -> Unit = {}
 ) {
-    val breakdown = DonationBreakdown.calculate(campaign, treeCount)
+    val breakdown = DonationBreakdown.calculate(
+        campaign,
+        treeCount,
+        species
+    )
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -99,7 +106,7 @@ fun ReviewStepScreen(
                     ) {
                         ReviewRow(label = "Campaign", value = campaign.title, isBoldValue = true)
                         ReviewRow(label = "Location", value = campaign.location, isBoldValue = true)
-                        ReviewRow(label = "Tree type", value = campaign.treeType, isBoldValue = true)
+                        ReviewRow(label = "Tree type", value = "${species.name} (${species.scientificName})", isBoldValue = true)
                         ReviewRow(label = "Trees to fund", value = "$treeCount trees", isBoldValue = true)
                         ReviewRow(label = "Price per tree", value = formatRupiah(campaign.pricePerTree), isBoldValue = true)
                         ReviewRow(label = "Subtotal", value = formatRupiah(breakdown.totalAmount), isBoldValue = true)
@@ -160,7 +167,7 @@ fun ReviewStepScreen(
                         Spacer(modifier = Modifier.height(4.dp))
 
                         Text(
-                            text = "~${String.format("%,d", breakdown.co2ImpactKg)} kg CO₂ absorbed per year",
+                            text = "~${String.format("%,d", breakdown.co2ImpactKgPerYear)} kg CO₂ absorbed per year",
                             style = TextStyle(
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,

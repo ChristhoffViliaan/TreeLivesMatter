@@ -41,6 +41,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vp.treelivesmatter.R
+import com.vp.treelivesmatter.data.SampleData.campaigns
 import com.vp.treelivesmatter.ui.theme.BackgroundCream
 import com.vp.treelivesmatter.ui.theme.ButtonActiveGreen
 import com.vp.treelivesmatter.ui.theme.PrimaryDarkGreen
@@ -65,15 +66,15 @@ fun CelebrationTreeGraphic(modifier: Modifier = Modifier) {
 @Composable
 fun SuccessStepScreen(
     treeCount: Int = 1,
-    campaign: Campaign = Campaign(),
+    campaign: Campaign = campaigns[0],
     onTrackTreesClick: () -> Unit = {},
     onExploreClick: () -> Unit = {}
 ) {
     val breakdown = DonationBreakdown.calculate(campaign, treeCount)
-    val co2Formatted = if (breakdown.co2ImpactKg >= 1000) {
-        String.format("%.1fK", breakdown.co2ImpactKg / 1000.0)
+    val co2Formatted = if (breakdown.co2ImpactKgPerYear >= 1000) {
+        String.format("%.1fK", breakdown.co2ImpactKgPerYear / 1000.0)
     } else {
-        "${breakdown.co2ImpactKg}"
+        "${breakdown.co2ImpactKgPerYear}"
     }
 
     Surface(

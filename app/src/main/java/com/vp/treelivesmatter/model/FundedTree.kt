@@ -1,6 +1,5 @@
 package com.vp.treelivesmatter.model
 
-/** A specific tree assigned to a donor after a successful contribution. */
 data class FundedTree(
     val id: String,
     val donationId: String,

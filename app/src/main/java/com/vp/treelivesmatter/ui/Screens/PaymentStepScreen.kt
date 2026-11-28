@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vp.treelivesmatter.data.SampleData.campaigns
 import com.vp.treelivesmatter.ui.theme.BackgroundCream
 import com.vp.treelivesmatter.ui.theme.ButtonActiveGreen
 import com.vp.treelivesmatter.ui.theme.PrimaryDarkGreen
@@ -136,7 +137,7 @@ fun QrisCodeGraphic(modifier: Modifier = Modifier) {
 
 @Composable
 fun PaymentStepScreen(
-    campaign: Campaign = Campaign(),
+    campaign: Campaign = campaigns[0],
     treeCount: Int = 1,
     onPaymentSuccess: () -> Unit = {},
     onCancelClick: () -> Unit = {}

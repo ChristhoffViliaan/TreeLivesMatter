@@ -199,7 +199,7 @@ fun DonationProgressCard(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "📍 ${campaign.location} ${if (campaign.isVerified) "· Verified Campaign" else ""}",
+                        text = "📍 ${campaign.location} ${if (campaign.organizer.isVerified) "· Verified Campaign" else ""}",
                         style = TextStyle(
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Normal,
